@@ -1,0 +1,58 @@
+name: dev-jeremie
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    runtime: nvidia
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - shared-proxy-net
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_KEEP_ALIVE=5m
+      - OLLAMA_ORIGINS=*
+      - OLLAMA_FLASH_ATTENTION=1   # Maximize processing layout efficiency
+      - OLLAMA_KV_CACHE_TYPE=q4_0  # Drop cache footprint to free up VRAM for model weights
+      - OLLAMA_NUM_GPU=15
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s                # Relaxed interval to avoid polling mid-inference
+      timeout: 10s
+      retries: 3
+
+  ollama-initializer:
+    image: ollama/ollama:latest
+    container_name: ollama-initializer
+    networks:
+      - shared-proxy-net
+    depends_on:
+      ollama:
+        condition: service_healthy  # Only starts once the main engine is fully ready
+    entrypoint:
+      - /usr/bin/bash
+      - -c
+      - |
+        echo "Connecting to main Ollama container..."
+        export OLLAMA_HOST=ollama:11434
+        
+        echo "Ensuring exact model state..."
+        ollama pull qwen3.5:4b
+        ollama pull qwen3.6:9b
+        ollama pull qwen3.6:27b
+        ollama pull qwen2.5-coder:7b
+        ollama pull mxbai-embed-large
+        
+        echo "All models successfully synced. Initializer turning off."
+    restart: "no"
+
+volumes:
+  ollama_data:
+    driver: local
+networks:
+  shared-proxy-net:
+    external: true

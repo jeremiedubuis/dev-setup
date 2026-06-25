@@ -1,0 +1,12 @@
+services:
+  nginx:
+    environment:
+      - VIRTUAL_HOST=dev.vividarcanum.com,app.dev.vividarcanum.com,api.dev.vividarcanum.com
+      - VIRTUAL_PORT=80
+    networks:
+      - default
+      - shared-proxy-net
+
+networks:
+  shared-proxy-net:
+    external: true

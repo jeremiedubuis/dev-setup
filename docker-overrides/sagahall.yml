@@ -1,0 +1,15 @@
+services:
+  nginx:
+    # Clears all port mappings inherited from the base file
+    ports: !reset []
+    environment:
+    - VIRTUAL_HOST=dev.sagahall.com,app.dev.sagahall.com,api.dev.sagahall.com
+    - VIRTUAL_PROTO=http
+    - VIRTUAL_PORT=8080
+    networks:
+      - default
+      - shared-proxy-net
+
+networks:
+  shared-proxy-net:
+    external: true

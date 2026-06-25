@@ -1,0 +1,23 @@
+name: dev-jeremie
+
+services:
+  nginx-proxy:
+    image: nginxproxy/nginx-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+      # Replace this path with the absolute path to your project's ./certificate folder
+      - /home/jeremie/dev/dev-setup/certs:/etc/nginx/certs:ro
+    networks:
+      - shared-proxy-net
+    restart: always
+
+networks:
+  shared-proxy-net:
+    external: true
+
+volumes:
+    ollama_data:
+        driver: local

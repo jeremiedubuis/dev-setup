@@ -1,0 +1,14 @@
+services:
+  heraw-nginx:
+    # Clears all port mappings inherited from the base file
+    ports: !reset []
+    environment:
+      - VIRTUAL_HOST=app.dev.heraw.com,chat.dev.heraw.com,api.dev.heraw.com
+      - VIRTUAL_PROTO=https
+      - VIRTUAL_PORT=443
+    networks:
+      - shared-proxy-net
+
+networks:
+  shared-proxy-net:
+    external: true
